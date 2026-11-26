@@ -29,7 +29,7 @@
   const kidsOf = (c) =>
     c.list || (c.ages || []).map((age) => ({ name: "", age }));
   const TRANSPORT_INFO =
-    "Organizujemy transport dla gości. Liczba miejsc parkingowych i miejsc w busie jest ograniczona, dlatego prosimy o informację, czy skorzystacie z transportu.";
+    "Z myślą o wygodzie naszych Gości zapewniamy przejazd autobusem. Osoby, które zamierzają przyjechać własnym samochodem, uprzejmie prosimy o informację w wiadomości na dole formularza, czy przyjadą same, czy wspólnie z innymi Gośćmi, i z kim.";
 
   const $ = (sel) => document.querySelector(sel);
   const statusEl = $("#rsvp-status");
@@ -248,20 +248,19 @@
   function buildForm() {
     const many = invite.guests.length > 1;
     const f = invite.flags;
-    form.replaceChildren();
+    form.replaceChildren(
+      h(
+        "p",
+        { class: "question" },
+        `Czy będziemy mieli przyjemność świętować z ${many ? "Wami" : "Tobą"} ten wyjątkowy dzień?`,
+      ),
+    );
 
     invite.guests.forEach((name, i) => {
       form.append(
         h(
           "fieldset",
           { class: "person", "data-i": i },
-          i === 0
-            ? h(
-                "legend",
-                {},
-                many ? "Kto z Was będzie z nami?" : "Czy będziesz z nami?",
-              )
-            : null,
           h(
             "div",
             { class: "person__name" },
@@ -269,15 +268,10 @@
           ),
           pills(
             `att-${i}`,
-            many
-              ? [
-                  ["yes", "Będzie z nami"],
-                  ["no", "Niestety nie będzie"],
-                ]
-              : [
-                  ["yes", "Będę z Wami"],
-                  ["no", "Niestety mnie nie będzie"],
-                ],
+            [
+              ["yes", "Tak, z radością potwierdzam przybycie!"],
+              ["no", "Niestety nie uda mi się dotrzeć"],
+            ],
           ),
           h(
             "div",
@@ -367,18 +361,6 @@
         { "data-when": "any" },
         h("legend", {}, "Dojazd"),
         h("p", { class: "info" }, TRANSPORT_INFO),
-        pills(
-          "transport",
-          many
-            ? [
-                ["yes", "Skorzystamy z transportu"],
-                ["no", "Przyjedziemy własnym autem"],
-              ]
-            : [
-                ["yes", "Skorzystam z transportu"],
-                ["no", "Przyjadę własnym autem"],
-              ],
-        ),
       ),
     );
 
@@ -432,7 +414,11 @@
         "label",
         { class: "field" },
         h("span", {}, "Wiadomość dla nas (opcjonalnie)"),
-        h("textarea", { name: "comment", maxlength: 1000 }),
+        h("textarea", {
+          name: "comment",
+          maxlength: 1000,
+          placeholder: "np. kto z kim przyjeżdża samochodem",
+        }),
       ),
       h("p", { class: "err", id: "form-error", hidden: true }),
       h(
@@ -545,8 +531,6 @@
     }
     if (invite.flags.accommodation && typeof r.accommodation === "boolean")
       setRadio("stay", r.accommodation ? "yes" : "no");
-    if (typeof r.transport === "boolean")
-      setRadio("transport", r.transport ? "yes" : "no");
     if (r.phone) form.elements.phone.value = r.phone;
     form.elements.comment.value = r.comment || "";
   }
@@ -576,7 +560,6 @@
     };
     if (any) {
       out.phone = val("phone");
-      out.transport = radioValue("transport") === "yes";
       if (invite.flags.plusOne) {
         out.plusOne =
           radioValue("plus") === "yes"
@@ -667,8 +650,6 @@
       ]);
     if (typeof r.accommodation === "boolean")
       items.push(["Nocleg", r.accommodation ? "tak" : "nie"]);
-    if (typeof r.transport === "boolean")
-      items.push(["Transport", r.transport ? "tak" : "nie, własny dojazd"]);
     if (r.phone) items.push(["Telefon", r.phone]);
     if (r.comment) items.push(["Wiadomość", r.comment]);
     return h(
@@ -701,6 +682,7 @@
           justSaved ? "Zapisaliśmy Waszą odpowiedź" : "Wasza odpowiedź",
         ),
         describe(r),
+        anyComing ? h("p", { class: "info" }, TRANSPORT_INFO) : null,
         invite.updatedAt
           ? h("p", { class: "meta" }, `Zapisano ${fmtDate(invite.updatedAt)}`)
           : null,
