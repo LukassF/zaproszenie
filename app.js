@@ -29,7 +29,7 @@
   const kidsOf = (c) =>
     c.list || (c.ages || []).map((age) => ({ name: "", age }));
   const TRANSPORT_INFO =
-    "Z myślą o wygodzie naszych Gości zapewniamy przejazd autobusem. Osoby, które zamierzają przyjechać własnym samochodem, uprzejmie prosimy o informację w wiadomości na dole formularza, czy przyjadą same, czy wspólnie z innymi Gośćmi, i z kim.";
+    "Z myślą o wygodzie naszych Gości zapewniamy przejazd autobusem. Liczba miejsc parkingowych jest ograniczona, dlatego serdecznie zachęcamy do skorzystania z tej formy dojazdu. Osoby, które zamierzają przyjechać własnym samochodem, uprzejmie prosimy o informację w wiadomości na dole formularza, czy przyjadą same, czy wspólnie z innymi Gośćmi, i z kim.";
 
   const $ = (sel) => document.querySelector(sel);
   const statusEl = $("#rsvp-status");
